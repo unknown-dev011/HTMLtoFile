@@ -1,76 +1,124 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mening Ilovam</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-    }
-    .card {
-      background: rgba(255,255,255,0.1);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      padding: 40px 30px;
-      max-width: 500px;
-      width: 100%;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    h1 { font-size: 2.5rem; margin-bottom: 10px; }
-    p { font-size: 1.1rem; margin-bottom: 30px; opacity: 0.9; }
-    .buttons { display: flex; flex-direction: column; gap: 15px; }
-    .btn {
-      display: inline-block;
-      padding: 15px 30px;
-      border: none;
-      border-radius: 50px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      text-decoration: none;
-      color: white;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
-    .btn-android { background: #a4c639; }
-    .btn-windows { background: #0078d6; }
-    .btn-web { background: #ff6b6b; }
-    .info {
-      margin-top: 25px;
-      font-size: 0.85rem;
-      opacity: 0.7;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasb Tanlash Testi</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:10px}
+button{padding:10px 20px;margin:5px;cursor:pointer}
+.option{display:block;margin:8px 0}
+.hidden{display:none}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>🚀 Mening Ilovam</h1>
-    <p>Ilovani quyidagi platformalar uchun yuklab oling:</p>
-    <div class="buttons">
-      <a href="myapp.apk" class="btn btn-android" download>
-        📱 Android uchun .APK yuklab olish
-      </a>
-      <a href="myapp-windows.zip" class="btn btn-windows" download>
-        💻 Windows uchun yuklab olish
-      </a>
-      <a href="#" class="btn btn-web" onclick="alert('Siz allaqachon veb-versiyadasiz!')">
-        🌐 Veb orqali ishga tushirish
-      </a>
-    </div>
-    <div class="info">
-      Android: 5.0 (Lollipop) va undan yuqori versiyalarda ishlaydi<br>
-      Windows: 7, 10, 11 da ishlaydi
-    </div>
-  </div>
+<div class="container">
+<h1>Kasb Tanlash Testi</h1>
+
+<div id="start">
+<p>25 ta savolga javob bering.</p>
+<button onclick="startTest()">Testni boshlash</button>
+</div>
+
+<div id="quiz" class="hidden">
+<h3 id="counter"></h3>
+<h2 id="question"></h2>
+<div id="options"></div>
+<button id="prevBtn" onclick="prevQuestion()" class="hidden">Ortga</button>
+<button id="nextBtn" onclick="nextQuestion()">Oldinga</button>
+<button id="finishBtn" onclick="finishTest()" class="hidden">Testni yakunlash</button>
+</div>
+
+<div id="result" class="hidden">
+<h2 id="score"></h2>
+<h3 id="career"></h3>
+<button onclick="showReview()">Natijani ko'rish</button>
+</div>
+
+<div id="review" class="hidden">
+<h2>Natijalar</h2>
+<div id="reviewList"></div>
+</div>
+</div>
+
+<script>
+const questions=[];
+for(let i=1;i<=25;i++){
+questions.push({
+q:`Savol ${i}: Kompyuter va texnologiyaga qiziqasizmi?`,
+o:["Juda ko'p","Biroz","Kam","Umuman yo'q"],
+a:0
+});
+}
+
+let current=0,score=0;
+const answers=new Array(25).fill(null);
+
+function startTest(){
+document.getElementById("start").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+const q=questions[current];
+document.getElementById("counter").innerText=`${current+1}/25`;
+document.getElementById("question").innerText=q.q;
+
+let html="";
+q.o.forEach((op,i)=>{
+html+=`<label class="option"><input type="radio" name="opt" value="${i}" ${answers[current]==i?"checked":""}> ${op}</label>`;
+});
+document.getElementById("options").innerHTML=html;
+
+document.getElementById("prevBtn").classList.toggle("hidden",current!==23);
+document.getElementById("nextBtn").classList.toggle("hidden",current===24);
+document.getElementById("finishBtn").classList.toggle("hidden",current!==24);
+}
+
+function saveAnswer(){
+let selected=document.querySelector('input[name="opt"]:checked');
+if(selected) answers[current]=parseInt(selected.value);
+}
+
+function nextQuestion(){
+saveAnswer();
+if(current<24){current++;loadQuestion();}
+}
+
+function prevQuestion(){
+saveAnswer();
+if(current>0){current--;loadQuestion();}
+}
+
+function finishTest(){
+saveAnswer();
+score=0;
+for(let i=0;i<25;i++){
+if(answers[i]===questions[i].a) score++;
+}
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("score").innerText=`To'g'ri javoblar: ${score}/25`;
+
+let kasb="Tadbirkor";
+if(score>=22) kasb="Dasturchi";
+else if(score>=18) kasb="Muhandis";
+else if(score>=12) kasb="O'qituvchi";
+
+document.getElementById("career").innerText=`Sizga mos kasb: ${kasb}`;
+}
+
+function showReview(){
+document.getElementById("review").classList.remove("hidden");
+let html="";
+questions.forEach((q,i)=>{
+const ok=answers[i]===q.a;
+html+=`<p>${ok?"✅":"❌"} ${q.q}</p>`;
+});
+document.getElementById("reviewList").innerHTML=html;
+}
+</script>
 </body>
 </html>
